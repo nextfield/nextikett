@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "nextikett",
+    "version": "v0.1.2",
+    "brand": "nextfield",
+    "icon": "logo_n.png"
+  },
+  "printer": {
+    "ip": "10.154.10.1",
+    "port": 9100,
+    "timeout_seconds": 5,
+    "dpi": 203,
+    "encoding": "ascii",
+    "replace_umlauts": true
+  },
+  "fonts": {
+    "Klein": {
+      "font_name": "Swiss 721 BT",
+      "mag_x": 1,
+      "mag_y": 1,
+      "line_height_mm": 3.8
+    },
+    "Mittel": {
+      "font_name": "Swiss 721 BT",
+      "mag_x": 2,
+      "mag_y": 2,
+      "line_height_mm": 6.8
+    },
+    "Gross": {
+      "font_name": "Swiss 721 Bold BT",
+      "mag_x": 3,
+      "mag_y": 3,
+      "line_height_mm": 10.0
+    }
+  },
+  "labels": {
+    "Typ 1 – Regal-Etikett EH (80x38 mm)": {
+      "width_mm": 80.0,
+      "height_mm": 38.0,
+      "margin_left_mm": 4.0,
+      "margin_top_mm": 4.0,
+      "margin_right_mm": 4.0,
+      "margin_bottom_mm": 4.0,
+      "lanes": 1,
+      "lane_width_mm": 80.0
+    },
+    "Typ 2 – Rabatt-Etikett rot (49x25 mm)": {
+      "width_mm": 49.0,
+      "height_mm": 25.0,
+      "margin_left_mm": 3.5,
+      "margin_top_mm": 3.5,
+      "margin_right_mm": 3.5,
+      "margin_bottom_mm": 3.5,
+      "lanes": 1,
+      "lane_width_mm": 49.0
+    },
+    "Typ 3 – Haengeetikett EH 3-bahnig (78x82 mm)": {
+      "width_mm": 78.0,
+      "height_mm": 82.0,
+      "margin_left_mm": 2.5,
+      "margin_top_mm": 9.0,
+      "margin_right_mm": 2.5,
+      "margin_bottom_mm": 9.0,
+      "lanes": 3,
+      "lane_width_mm": 26.0
+    }
+  }
+}

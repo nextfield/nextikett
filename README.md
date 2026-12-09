@@ -1,20 +1,29 @@
 # nextikett
 
 **nextfield** · *AI. Tech. Insights.*  
-Eigenständiges Desktop-Tool zum Drucken individueller Etikettentexte auf Industrie-Etikettendruckern über **Intermec Fingerprint** und **Raw TCP/IP (Port 9100)** – entwickelt für restriktive Windows-11-Umgebungen ohne klassische Druckertreiber oder Terminal-Freigaben.
+Eigenständiges Desktop-Tool zum direkten Bedrucken industrieller Etikettendrucker (**Intermec EasyCoder PM4i**) über **Intermec Fingerprint** und **Raw TCP/IP (Port 9100)** – entwickelt für restriktive Windows-11-Umgebungen ohne klassische Druckertreiber oder Terminal-Freigaben.
 
 ---
 
-## Überblick & Funktionen
+## Überblick & Funktionen (v0.2.0)
 
-- **Direkte Netzwerk-Ansteuerung:** Sendet Fingerprint-Druckbefehle direkt über TCP/IP (`Port 9100`) an den Drucker – unabhängig von lokalen Windows-Druckerwarteschlangen oder Citrix-Spoolern.
-- **Drei konfigurierbare Etikettenprofile (`config.json`):**
-  - **Typ 1 – Regal-Etikett EH:** `80 mm × 38 mm`
-  - **Typ 2 – Rabatt-Etikett rot:** `49 mm × 25 mm`
-  - **Typ 3 – Hängeetikett EH (3-bahnig):** `78 mm × 82 mm` (3 Bahnen à `26 mm` mit gezielter Auswahl von `Bahn 1 (Links)`, `Bahn 2 (Mitte)`, `Bahn 3 (Rechts)` oder `Alle 3 Bahnen`)
-- **Automatische Umlaut-Normalisierung:** Wandelt deutsche Umlaute und Sonderzeichen vor dem Versand in Drucker-sichere ASCII-Zeichenfolgen um (`ä → ae`, `ö → oe`, `ü → ue`, `ß → ss`).
-- **Flexible Schriftgrößen & Vorschau:** Auswahl zwischen hinterlegten Schriftprofilen (`Klein`, `Mittel`, `Gross`), Kopienanzahl, Verbindungstest, Kalibrierungsdruck und Echtzeit-Fingerprint-Vorschau.
-- **Standalone Windows-Executable:** Paketierbar via PyInstaller (`--onefile --windowed`) inklusive externer `config.json` für schnelle Anpassungen vor Ort ohne Neukompilierung.
+- **Direkte Netzwerk-Ansteuerung:** Sendet Fingerprint-Druckbefehle direkt über TCP/IP (`Port 9100`) an den Drucker (`203 DPI` fest hinterlegt) – unabhängig von lokalen Windows-Druckerwarteschlangen oder Citrix-Spoolern.
+- **Zeilenweise Schriftgrößenwahl (`Klein`, `Mittel`, `Gross`):** Jede Textzeile (bis zu 7 Zeilen) besitzt ein eigenes Dropdown, sodass Überschriften, Preise und Zusatzinfos frei auf einem Etikett kombiniert werden können.
+- **Echtzeit-Kapazitätsprüfung & automatischer Wortumbruch:** Berechnet anhand der jeweiligen Zeilenschriftgröße und des gewählten Etikettentyps live die verbleibende Höhe sowie die maximale Zeichenanzahl pro Zeile und bricht zu lange Zeilen auf Wunsch automatisch um.
+- **Skalierbare Vektor-Pfeile (`↑`, `↓`, `←`, `→`):** Vier Schnell-Buttons neben dem Textfeld fügen Pfeil-Platzhalter (`[PFEIL:HOCH]`, `[PFEIL:UNTEN]`, `[PFEIL:LINKS]`, `[PFEIL:RECHTS]`) ein, die vom Drucker als saubere Vektorgrafiken (`LINE`) passend zur jeweiligen Zeilenschriftgröße gerendert werden.
+- **3-bahnige Hängeetiketten (`Horizontal` & `Vertikal`):** Gezielte Auswahl einzelner Bahnen (`Bahn 1 (Links)`, `Bahn 2 (Mitte)`, `Bahn 3 (Rechts)`) oder `Alle 3 Bahnen`, wahlweise quer über die 26-mm-Bahn oder um 90° gedreht (`DIR 2`) längs entlang des 64-mm-Streifens – inklusive strikter Begrenzung auf die jeweilige Bahngrenze.
+- **Automatische Umlaut-Normalisierung:** Wandelt deutsche Umlaute vor dem Versand in Drucker-sichere ASCII-Zeichenfolgen um (`ä → ae`, `ö → oe`, `ü → ue`, `ß → ss`).
+- **Aufgeräumtes Produktiv-HUD:** Reduziert die Oberfläche auf Eingabe und Druck, mit kompakter Verbindungszeile (`IP`, `Port`, `Verbindung pruefen`) direkt über der Statusleiste.
+
+---
+
+## Verifizierte Etikettenprofile (`config.json`)
+
+| Etikettentyp | Abmessungen | Praxis-Kapazität (203 DPI) |
+| :--- | :--- | :--- |
+| **Regal-Etikett EH** | `80 mm × 38 mm` | `Gross`: ca. 14 Zeichen (max. 3 Zeilen) · `Mittel`: ca. 22 Zeichen (4–5 Zeilen) · `Klein`: ca. 33 Zeichen (bis zu 7 Zeilen) |
+| **Rabatt-Etikett rot** | `49 mm × 25 mm` | `Gross`: max. 4 Zeichen (1 Zeile) · `Mittel`: ca. 8 Zeichen (max. 2 Zeilen) · `Klein`: ca. 15 Zeichen (bis zu 4 Zeilen) |
+| **Hängeetikett EH (3-bahnig)** | `78 mm × 82 mm` (3 × `26 mm`) | **Horizontal:** `Klein` ~9 / `Mittel` ~5 / `Gross` ~2 Zeichen · **Vertikal (90°):** `Klein` ~28 / `Mittel` ~18 / `Gross` ~11 Zeichen |
 
 ---
 
@@ -22,11 +31,12 @@ Eigenständiges Desktop-Tool zum Drucken individueller Etikettentexte auf Indust
 
 ```text
 nextikett/
-├── nextikett.py                          # Hauptanwendung (Tkinter GUI & Fingerprint-Client)
-├── config.json                           # Externe Konfiguration (Netzwerk, DPI, Etiketten & Schriften)
+├── nextikett.py                          # Hauptanwendung (Tkinter GUI, Layout-Engine & Fingerprint-Client)
+├── config.json                           # Externe Konfiguration (Netzwerk, 203 DPI fix, Etiketten & Schriften)
 ├── logo_n.png                            # Header-Logo für die Benutzeroberfläche
-├── logo_n_nextfield_circle_256x256.ico   # Windows-Anwendungs- und Fenster-Icon
+├── logo_n_nextfield_circle_256x256.ico   # Multi-Resolution Windows-Anwendungs- und Fenster-Icon
 ├── README.md                             # Projektdokumentation
+├── LICENSE                               # MIT-Lizenz
 └── .gitignore                            # Ausschluss von Build- und Cache-Dateien
 ```
 
@@ -48,12 +58,6 @@ Für den Einsatz auf dem Zielrechner werden anschließend lediglich `dist/nextik
 
 ---
 
-## Konfiguration (`config.json`)
-
-Über `config.json` lassen sich Ziel-IP, Port, Druckkopf-Auflösung (`203` oder `300` DPI), Schriftgrößen sowie Abmessungen und Sicherheitsränder der drei Etikettentypen jederzeit ohne Änderung am Quellcode anpassen.
-
----
-
 ## Lizenz & Projektkontext
 
-Entwickelt unter **nextfield** ([nextfield.de](https://www.nextfield.de) · [GitHub](https://github.com/nextfield)).
+Veröffentlicht unter der **MIT-Lizenz** · Entwickelt unter **nextfield** ([nextfield.de](https://www.nextfield.de) · [GitHub](https://github.com/nextfield)).

@@ -1,68 +1,72 @@
 {
   "app": {
     "name": "nextikett",
-    "version": "v0.1.2",
-    "brand": "nextfield",
-    "icon": "logo_n.png"
+    "version": "v0.2.0",
+    "icon": "logo_n.png",
+    "window_icon": "logo_n_nextfield_circle_256x256.ico"
   },
   "printer": {
     "ip": "10.154.10.1",
     "port": 9100,
-    "timeout_seconds": 5,
     "dpi": 203,
-    "encoding": "ascii",
-    "replace_umlauts": true
+    "timeout_seconds": 5,
+    "replace_umlauts": true,
+    "encoding": "ascii"
   },
   "fonts": {
     "Klein": {
       "font_name": "Swiss 721 BT",
       "mag_x": 1,
       "mag_y": 1,
-      "line_height_mm": 3.8
+      "line_height_mm": 3.8,
+      "char_width_mm": 2.15,
+      "glyph_height_mm": 2.8
     },
     "Mittel": {
       "font_name": "Swiss 721 BT",
       "mag_x": 2,
       "mag_y": 2,
-      "line_height_mm": 6.8
+      "line_height_mm": 6.4,
+      "char_width_mm": 3.3,
+      "glyph_height_mm": 5.0
     },
     "Gross": {
-      "font_name": "Swiss 721 Bold BT",
+      "font_name": "Swiss 721 BT",
       "mag_x": 3,
       "mag_y": 3,
-      "line_height_mm": 10.0
+      "line_height_mm": 9.5,
+      "char_width_mm": 5.1,
+      "glyph_height_mm": 7.4
     }
   },
   "labels": {
-    "Typ 1 – Regal-Etikett EH (80x38 mm)": {
+    "Regal-Etikett EH (80x38 mm)": {
       "width_mm": 80.0,
       "height_mm": 38.0,
       "margin_left_mm": 4.0,
-      "margin_top_mm": 4.0,
       "margin_right_mm": 4.0,
+      "margin_top_mm": 4.0,
       "margin_bottom_mm": 4.0,
-      "lanes": 1,
-      "lane_width_mm": 80.0
+      "lanes": 1
     },
-    "Typ 2 – Rabatt-Etikett rot (49x25 mm)": {
+    "Rabatt-Etikett rot (49x25 mm)": {
       "width_mm": 49.0,
       "height_mm": 25.0,
       "margin_left_mm": 3.5,
-      "margin_top_mm": 3.5,
       "margin_right_mm": 3.5,
+      "margin_top_mm": 3.5,
       "margin_bottom_mm": 3.5,
-      "lanes": 1,
-      "lane_width_mm": 49.0
+      "lanes": 1
     },
-    "Typ 3 – Haengeetikett EH 3-bahnig (78x82 mm)": {
+    "Haengeetikett EH 3-bahnig (78x82 mm)": {
       "width_mm": 78.0,
       "height_mm": 82.0,
+      "lane_width_mm": 26.0,
       "margin_left_mm": 2.5,
-      "margin_top_mm": 9.0,
       "margin_right_mm": 2.5,
+      "margin_top_mm": 9.0,
       "margin_bottom_mm": 9.0,
-      "lanes": 3,
-      "lane_width_mm": 26.0
+      "lanes": 3
     }
   }
 }

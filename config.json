@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "nextikett",
-    "version": "v0.2.0",
+    "version": "v0.2.1",
     "icon": "logo_n.png",
     "window_icon": "logo_n_nextfield_circle_256x256.ico"
   },
@@ -49,7 +49,7 @@
       "margin_bottom_mm": 4.0,
       "lanes": 1
     },
-    "Rabatt-Etikett rot (49x25 mm)": {
+    "Klebe-Etikett klein (49x25 mm)": {
       "width_mm": 49.0,
       "height_mm": 25.0,
       "margin_left_mm": 3.5,

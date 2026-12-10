@@ -9,7 +9,7 @@ from tkinter import messagebox, ttk
 from typing import Any
 
 APP_TITLE = "nextikett"
-APP_VERSION = "v0.2.0"
+APP_VERSION = "v0.2.1"
 MAX_TEXT_LINES = 7
 
 UMLAUT_MAP = str.maketrans({
@@ -263,7 +263,6 @@ class NextikettApp:
         editor_frame.columnconfigure(0, weight=1)
         editor_frame.rowconfigure(0, weight=1)
 
-        # Links: Textfeld mit fester Zeilenhöhe passend zu den Dropdowns rechts
         self.text_input = tk.Text(
             editor_frame,
             height=MAX_TEXT_LINES,
@@ -512,7 +511,6 @@ class NextikettApp:
                         new_lines.append(current)
                         new_fonts.append(font_key)
                     while visual_char_length(word) > max_chars and len(word) > 1:
-                        # Pfeil-Token nicht mitten drin zerschneiden
                         if word.startswith("[PFEIL:"):
                             end_idx = word.find("]") + 1
                             new_lines.append(word[:end_idx])
@@ -598,7 +596,6 @@ class NextikettApp:
         vertical_mode: bool,
     ) -> list[str]:
         """Zeichnet einen skalierbaren Vektor-Pfeil (LINE) passend zur Schriftgroesse."""
-        # Bei vertikalem Druck (DIR 2, 90° gegen den Uhrzeigersinn) Richtung mitdrehen
         rot_map = {"UP": "LEFT", "LEFT": "DOWN", "DOWN": "RIGHT", "RIGHT": "UP"}
         eff_dir = rot_map[arrow_dir] if vertical_mode else arrow_dir
 
@@ -608,7 +605,6 @@ class NextikettApp:
         head = max(4, int(s * 0.38))
 
         if vertical_mode:
-            # In DIR 2 liegt die Zeichenbox links/oberhalb des Basispunkts
             x0 = origin_x - box_size + pad
             y0 = origin_y + pad
         else:
@@ -621,7 +617,7 @@ class NextikettApp:
         cmds: list[str] = []
         if eff_dir == "UP":
             cmds.append(f"PRPOS {cx},{y0}")
-            cmds.append(f"DIR 1")
+            cmds.append("DIR 1")
             cmds.append(f"LINE {s},{thickness}")
             cmds.append(f"PRPOS {cx},{y0 + s}")
             cmds.append(f"LINE {-head},{-head},{thickness}")
@@ -629,7 +625,7 @@ class NextikettApp:
             cmds.append(f"LINE {head},{-head},{thickness}")
         elif eff_dir == "DOWN":
             cmds.append(f"PRPOS {cx},{y0 + s}")
-            cmds.append(f"DIR 1")
+            cmds.append("DIR 1")
             cmds.append(f"LINE {-s},{thickness}")
             cmds.append(f"PRPOS {cx},{y0}")
             cmds.append(f"LINE {-head},{head},{thickness}")
@@ -637,7 +633,7 @@ class NextikettApp:
             cmds.append(f"LINE {head},{head},{thickness}")
         elif eff_dir == "RIGHT":
             cmds.append(f"PRPOS {x0},{cy}")
-            cmds.append(f"DIR 1")
+            cmds.append("DIR 1")
             cmds.append(f"LINE {s},0,{thickness}")
             cmds.append(f"PRPOS {x0 + s},{cy}")
             cmds.append(f"LINE {-head},{head},{thickness}")
@@ -645,7 +641,7 @@ class NextikettApp:
             cmds.append(f"LINE {-head},{-head},{thickness}")
         elif eff_dir == "LEFT":
             cmds.append(f"PRPOS {x0 + s},{cy}")
-            cmds.append(f"DIR 1")
+            cmds.append("DIR 1")
             cmds.append(f"LINE {-s},0,{thickness}")
             cmds.append(f"PRPOS {x0},{cy}")
             cmds.append(f"LINE {head},{head},{thickness}")
@@ -676,6 +672,20 @@ class NextikettApp:
         raw_lines = self.text_input.get("1.0", "end-1c").splitlines()[:MAX_TEXT_LINES]
         if not raw_lines:
             raw_lines = [""]
+
+        # Sichtbare Zeilen innerhalb der maximalen Hoehe ermitteln
+        usable_h_mm = max(5.0, total_height_mm - margin_t_mm - margin_b_mm)
+        fitted_lines: list[tuple[int, str]] = []
+        total_block_h_mm = 0.0
+
+        if lanes == 1:
+            for idx, raw_line in enumerate(raw_lines):
+                font_key = self.line_font_vars[idx].get()
+                line_h_mm = float(self.config["fonts"][font_key]["line_height_mm"])
+                if total_block_h_mm + line_h_mm > usable_h_mm + 0.2 and fitted_lines:
+                    break
+                fitted_lines.append((idx, raw_line))
+                total_block_h_mm += line_h_mm
 
         lines_cmd: list[str] = ["CLL", "DIR 2" if is_vertical else "DIR 1"]
 
@@ -726,10 +736,19 @@ class NextikettApp:
             else:
                 # Horizontal (DIR 1: Text laeuft nach rechts, Zeilen wandern nach unten)
                 start_x_dots = mm_to_dots(lane_offset_x_mm + margin_l_mm, dpi)
-                current_y_dots = mm_to_dots(total_height_mm - margin_t_mm, dpi)
                 min_y_dots = mm_to_dots(margin_b_mm, dpi)
 
-                for idx, raw_line in enumerate(raw_lines):
+                if lanes == 1 and fitted_lines:
+                    # Gesamten Textblock vertikal mittig (entlang der horizontalen Mittelachse) ausrichten
+                    center_y_mm = total_height_mm / 2.0
+                    block_top_mm = center_y_mm + (total_block_h_mm / 2.0)
+                    current_y_dots = mm_to_dots(block_top_mm, dpi)
+                    lines_to_render = fitted_lines
+                else:
+                    current_y_dots = mm_to_dots(total_height_mm - margin_t_mm, dpi)
+                    lines_to_render = list(enumerate(raw_lines))
+
+                for idx, raw_line in lines_to_render:
                     font_key = self.line_font_vars[idx].get()
                     font_cfg: dict[str, Any] = self.config["fonts"][font_key]
                     step_dots = mm_to_dots(float(font_cfg["line_height_mm"]), dpi)
@@ -738,7 +757,7 @@ class NextikettApp:
                     thickness = max(2, int(font_cfg.get("mag_x", 1)) + 1)
 
                     current_y_dots -= step_dots
-                    if current_y_dots < min_y_dots:
+                    if lanes > 1 and current_y_dots < min_y_dots:
                         break
 
                     max_c = self._max_chars_for_font(font_key)

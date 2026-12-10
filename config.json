@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "nextikett",
-    "version": "v0.2.1",
+    "version": "v0.2.2",
     "icon": "logo_n.png",
     "window_icon": "logo_n_nextfield_circle_256x256.ico"
   },
@@ -11,14 +11,15 @@
     "dpi": 203,
     "timeout_seconds": 5,
     "replace_umlauts": true,
-    "encoding": "ascii"
+    "encoding": "ascii",
+    "line_spacing_mm": 0.0
   },
   "fonts": {
     "Klein": {
       "font_name": "Swiss 721 BT",
       "mag_x": 1,
       "mag_y": 1,
-      "line_height_mm": 3.8,
+      "line_height_mm": 4.2,
       "char_width_mm": 2.15,
       "glyph_height_mm": 2.8
     },
@@ -26,17 +27,17 @@
       "font_name": "Swiss 721 BT",
       "mag_x": 2,
       "mag_y": 2,
-      "line_height_mm": 6.4,
+      "line_height_mm": 7.8,
       "char_width_mm": 3.3,
-      "glyph_height_mm": 5.0
+      "glyph_height_mm": 5.8
     },
     "Gross": {
       "font_name": "Swiss 721 BT",
       "mag_x": 3,
       "mag_y": 3,
-      "line_height_mm": 9.5,
+      "line_height_mm": 11.0,
       "char_width_mm": 5.1,
-      "glyph_height_mm": 7.4
+      "glyph_height_mm": 8.4
     }
   },
   "labels": {

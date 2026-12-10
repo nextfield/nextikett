@@ -9,7 +9,7 @@ from tkinter import messagebox, ttk
 from typing import Any
 
 APP_TITLE = "nextikett"
-APP_VERSION = "v0.2.1"
+APP_VERSION = "v0.2.2"
 MAX_TEXT_LINES = 7
 
 UMLAUT_MAP = str.maketrans({
@@ -145,7 +145,7 @@ class NextikettApp:
 
     def _fit_window(self) -> None:
         self.root.update_idletasks()
-        req_w = max(670, self.root.winfo_reqwidth() + 24)
+        req_w = max(720, self.root.winfo_reqwidth() + 24)
         req_h = self.root.winfo_reqheight() + 20
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
@@ -153,7 +153,7 @@ class NextikettApp:
         final_w = min(req_w, int(screen_w * 0.92))
         final_h = min(req_h, int(screen_h * 0.92))
         self.root.geometry(f"{final_w}x{final_h}")
-        self.root.minsize(640, min(req_h, int(screen_h * 0.85)))
+        self.root.minsize(680, min(req_h, int(screen_h * 0.85)))
 
     def load_config(self) -> dict[str, Any]:
         path = config_path()
@@ -202,8 +202,8 @@ class NextikettApp:
             foreground="#007A87",
         ).grid(row=0, column=2, sticky="e")
 
-        # 1. Etikett, Ausrichtung, Bahn & Kopien
-        opt_frame = ttk.LabelFrame(main, text="Etikett & Ausrichtung", padding=10)
+        # 1. Etikett, Ausrichtung, Bahn, Zeilenabstand & Kopien
+        opt_frame = ttk.LabelFrame(main, text="Etikett, Abstand & Ausrichtung", padding=10)
         opt_frame.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         opt_frame.columnconfigure(1, weight=1)
 
@@ -215,7 +215,7 @@ class NextikettApp:
             values=tuple(labels),
             state="readonly",
         )
-        label_box.grid(row=0, column=1, columnspan=5, padx=(6, 0), sticky="ew")
+        label_box.grid(row=0, column=1, columnspan=7, padx=(6, 0), sticky="ew")
         label_box.bind("<<ComboboxSelected>>", lambda _e: self._on_label_changed())
 
         ttk.Label(opt_frame, text="Ausrichtung:").grid(
@@ -226,10 +226,10 @@ class NextikettApp:
             opt_frame,
             textvariable=self.orient_var,
             values=ORIENTATION_MODES,
-            width=19,
+            width=18,
             state="disabled",
         )
-        self.orient_box.grid(row=1, column=1, padx=(6, 12), pady=(8, 0), sticky="w")
+        self.orient_box.grid(row=1, column=1, padx=(6, 10), pady=(8, 0), sticky="w")
         self.orient_box.bind("<<ComboboxSelected>>", lambda _e: self._refresh_layout_feedback())
 
         ttk.Label(opt_frame, text="Bahn (3er):").grid(
@@ -240,20 +240,37 @@ class NextikettApp:
             opt_frame,
             textvariable=self.lane_var,
             values=LANE_MODES,
-            width=15,
+            width=14,
             state="disabled",
         )
-        self.lane_box.grid(row=1, column=3, padx=(6, 12), pady=(8, 0), sticky="w")
+        self.lane_box.grid(row=1, column=3, padx=(6, 10), pady=(8, 0), sticky="w")
         self.lane_box.bind("<<ComboboxSelected>>", lambda _e: self._refresh_layout_feedback())
 
-        ttk.Label(opt_frame, text="Kopien:").grid(
+        ttk.Label(opt_frame, text="Zeilenabstand (mm):").grid(
             row=1, column=4, sticky="w", pady=(8, 0)
+        )
+        init_spacing = float(printer_cfg.get("line_spacing_mm", 0.0))
+        self.line_spacing_var = tk.StringVar(value=f"{init_spacing:.1f}")
+        spacing_spin = ttk.Spinbox(
+            opt_frame,
+            from_=-2.0,
+            to=8.0,
+            increment=0.5,
+            textvariable=self.line_spacing_var,
+            width=5,
+            command=self._refresh_layout_feedback,
+        )
+        spacing_spin.grid(row=1, column=5, padx=(6, 10), pady=(8, 0), sticky="w")
+        spacing_spin.bind("<KeyRelease>", lambda _e: self._refresh_layout_feedback())
+
+        ttk.Label(opt_frame, text="Kopien:").grid(
+            row=1, column=6, sticky="w", pady=(8, 0)
         )
         self.copies_var = tk.StringVar(value="1")
         copies_spin = ttk.Spinbox(
             opt_frame, from_=1.0, to=99.0, increment=1.0, textvariable=self.copies_var, width=5
         )
-        copies_spin.grid(row=1, column=5, padx=(6, 0), pady=(8, 0), sticky="w")
+        copies_spin.grid(row=1, column=7, padx=(6, 0), pady=(8, 0), sticky="w")
 
         # 2. Texteingabe + Zeilen-Schriftgrößen + 4 Pfeil-Buttons
         editor_frame = ttk.LabelFrame(
@@ -379,6 +396,13 @@ class NextikettApp:
             main, textvariable=self.status_var, relief="sunken", anchor="w", padding=(6, 4)
         ).grid(row=5, column=0, sticky="ew")
 
+    def _get_line_spacing_mm(self) -> float:
+        try:
+            val = float(self.line_spacing_var.get().replace(",", "."))
+            return max(-2.0, min(8.0, val))
+        except ValueError:
+            return 0.0
+
     def _insert_arrow(self, direction: str) -> None:
         token = ARROW_TOKENS[direction]
         self.text_input.insert(tk.INSERT, token)
@@ -452,6 +476,7 @@ class NextikettApp:
             raw_lines = [""]
 
         usable_w, usable_h = self._get_printable_box_mm()
+        extra_spacing = self._get_line_spacing_mm()
         used_h = 0.0
         warnings: list[str] = []
 
@@ -463,7 +488,7 @@ class NextikettApp:
                 line_txt = raw_lines[idx]
                 vis_len = visual_char_length(line_txt)
                 line_h = float(self.config["fonts"][font_key]["line_height_mm"])
-                used_h += line_h
+                used_h += line_h + (extra_spacing if idx > 0 else 0.0)
                 if vis_len > max_c:
                     warnings.append(f"Z{idx + 1} zu breit ({int(math.ceil(vis_len))}/{max_c} Zeichen)")
             else:
@@ -656,6 +681,8 @@ class NextikettApp:
         dpi = int(printer_cfg.get("dpi", 203))
         replace_umlauts = bool(printer_cfg.get("replace_umlauts", True))
         encoding = str(printer_cfg.get("encoding", "ascii"))
+        extra_spacing_mm = self._get_line_spacing_mm()
+        extra_spacing_dots = mm_to_dots(extra_spacing_mm, dpi)
 
         label_cfg: dict[str, Any] = self.config["labels"][self.label_var.get()]
         lanes = int(label_cfg.get("lanes", 1))
@@ -673,7 +700,6 @@ class NextikettApp:
         if not raw_lines:
             raw_lines = [""]
 
-        # Sichtbare Zeilen innerhalb der maximalen Hoehe ermitteln
         usable_h_mm = max(5.0, total_height_mm - margin_t_mm - margin_b_mm)
         fitted_lines: list[tuple[int, str]] = []
         total_block_h_mm = 0.0
@@ -682,10 +708,11 @@ class NextikettApp:
             for idx, raw_line in enumerate(raw_lines):
                 font_key = self.line_font_vars[idx].get()
                 line_h_mm = float(self.config["fonts"][font_key]["line_height_mm"])
-                if total_block_h_mm + line_h_mm > usable_h_mm + 0.2 and fitted_lines:
+                add_mm = line_h_mm + (extra_spacing_mm if fitted_lines else 0.0)
+                if total_block_h_mm + add_mm > usable_h_mm + 0.2 and fitted_lines:
                     break
                 fitted_lines.append((idx, raw_line))
-                total_block_h_mm += line_h_mm
+                total_block_h_mm += add_mm
 
         lines_cmd: list[str] = ["CLL", "DIR 2" if is_vertical else "DIR 1"]
 
@@ -693,7 +720,6 @@ class NextikettApp:
             lane_offset_x_mm = lane_idx * lane_width_mm
 
             if is_vertical:
-                # Vertikal entlang des Streifens (DIR 2: Text laeuft nach oben, Zeilen wandern nach rechts)
                 start_y_dots = mm_to_dots(margin_b_mm, dpi)
                 current_x_dots = mm_to_dots(lane_offset_x_mm + margin_l_mm, dpi)
                 max_x_dots = mm_to_dots(lane_offset_x_mm + lane_width_mm - margin_r_mm, dpi)
@@ -701,7 +727,9 @@ class NextikettApp:
                 for idx, raw_line in enumerate(raw_lines):
                     font_key = self.line_font_vars[idx].get()
                     font_cfg: dict[str, Any] = self.config["fonts"][font_key]
-                    step_dots = mm_to_dots(float(font_cfg["line_height_mm"]), dpi)
+                    step_dots = mm_to_dots(float(font_cfg["line_height_mm"]), dpi) + (
+                        extra_spacing_dots if idx > 0 else 0
+                    )
                     glyph_dots = mm_to_dots(float(font_cfg.get("glyph_height_mm", 4.0)), dpi)
                     char_dots = mm_to_dots(float(font_cfg.get("char_width_mm", 3.0)), dpi)
                     thickness = max(2, int(font_cfg.get("mag_x", 1)) + 1)
@@ -734,12 +762,10 @@ class NextikettApp:
                             lines_cmd.append(f'PT "{safe}"')
                             cursor_y += len(safe) * char_dots
             else:
-                # Horizontal (DIR 1: Text laeuft nach rechts, Zeilen wandern nach unten)
                 start_x_dots = mm_to_dots(lane_offset_x_mm + margin_l_mm, dpi)
                 min_y_dots = mm_to_dots(margin_b_mm, dpi)
 
                 if lanes == 1 and fitted_lines:
-                    # Gesamten Textblock vertikal mittig (entlang der horizontalen Mittelachse) ausrichten
                     center_y_mm = total_height_mm / 2.0
                     block_top_mm = center_y_mm + (total_block_h_mm / 2.0)
                     current_y_dots = mm_to_dots(block_top_mm, dpi)
@@ -748,10 +774,12 @@ class NextikettApp:
                     current_y_dots = mm_to_dots(total_height_mm - margin_t_mm, dpi)
                     lines_to_render = list(enumerate(raw_lines))
 
-                for idx, raw_line in lines_to_render:
+                for render_pos, (idx, raw_line) in enumerate(lines_to_render):
                     font_key = self.line_font_vars[idx].get()
                     font_cfg: dict[str, Any] = self.config["fonts"][font_key]
-                    step_dots = mm_to_dots(float(font_cfg["line_height_mm"]), dpi)
+                    step_dots = mm_to_dots(float(font_cfg["line_height_mm"]), dpi) + (
+                        extra_spacing_dots if render_pos > 0 else 0
+                    )
                     glyph_dots = mm_to_dots(float(font_cfg.get("glyph_height_mm", 4.0)), dpi)
                     char_dots = mm_to_dots(float(font_cfg.get("char_width_mm", 3.0)), dpi)
                     thickness = max(2, int(font_cfg.get("mag_x", 1)) + 1)

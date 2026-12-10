@@ -5,10 +5,11 @@ Eigenständiges Desktop-Tool zum direkten Bedrucken industrieller Etikettendruck
 
 ---
 
-## Überblick & Funktionen (v0.2.0)
+## Überblick & Funktionen (v0.2.1)
 
 - **Direkte Netzwerk-Ansteuerung:** Sendet Fingerprint-Druckbefehle direkt über TCP/IP (`Port 9100`) an den Drucker (`203 DPI` fest hinterlegt) – unabhängig von lokalen Windows-Druckerwarteschlangen oder Citrix-Spoolern.
 - **Zeilenweise Schriftgrößenwahl (`Klein`, `Mittel`, `Gross`):** Jede Textzeile (bis zu 7 Zeilen) besitzt ein eigenes Dropdown, sodass Überschriften, Preise und Zusatzinfos frei auf einem Etikett kombiniert werden können.
+- **Vertikal mittige Textblock-Ausrichtung:** Bei *Regal-Etikett EH* und *Klebe-Etikett klein* wird der gesamte Textblock unabhängig von der Zeilenanzahl (1 bis 7 Zeilen) automatisch vertikal zentriert (entlang der horizontalen Mittelachse) und linksbündig platziert.
 - **Echtzeit-Kapazitätsprüfung & automatischer Wortumbruch:** Berechnet anhand der jeweiligen Zeilenschriftgröße und des gewählten Etikettentyps live die verbleibende Höhe sowie die maximale Zeichenanzahl pro Zeile und bricht zu lange Zeilen auf Wunsch automatisch um.
 - **Skalierbare Vektor-Pfeile (`↑`, `↓`, `←`, `→`):** Vier Schnell-Buttons neben dem Textfeld fügen Pfeil-Platzhalter (`[PFEIL:HOCH]`, `[PFEIL:UNTEN]`, `[PFEIL:LINKS]`, `[PFEIL:RECHTS]`) ein, die vom Drucker als saubere Vektorgrafiken (`LINE`) passend zur jeweiligen Zeilenschriftgröße gerendert werden.
 - **3-bahnige Hängeetiketten (`Horizontal` & `Vertikal`):** Gezielte Auswahl einzelner Bahnen (`Bahn 1 (Links)`, `Bahn 2 (Mitte)`, `Bahn 3 (Rechts)`) oder `Alle 3 Bahnen`, wahlweise quer über die 26-mm-Bahn oder um 90° gedreht (`DIR 2`) längs entlang des 64-mm-Streifens – inklusive strikter Begrenzung auf die jeweilige Bahngrenze.
@@ -19,10 +20,10 @@ Eigenständiges Desktop-Tool zum direkten Bedrucken industrieller Etikettendruck
 
 ## Verifizierte Etikettenprofile (`config.json`)
 
-| Etikettentyp | Abmessungen | Praxis-Kapazität (203 DPI) |
+| Etikettentyp | Abmessungen | Ausrichtung & Praxis-Kapazität (203 DPI) |
 | :--- | :--- | :--- |
-| **Regal-Etikett EH** | `80 mm × 38 mm` | `Gross`: ca. 14 Zeichen (max. 3 Zeilen) · `Mittel`: ca. 22 Zeichen (4–5 Zeilen) · `Klein`: ca. 33 Zeichen (bis zu 7 Zeilen) |
-| **Rabatt-Etikett rot** | `49 mm × 25 mm` | `Gross`: max. 4 Zeichen (1 Zeile) · `Mittel`: ca. 8 Zeichen (max. 2 Zeilen) · `Klein`: ca. 15 Zeichen (bis zu 4 Zeilen) |
+| **Regal-Etikett EH** | `80 mm × 38 mm` | Vertikal mittig, linksbündig · `Gross`: ca. 14 Zeichen (max. 3 Zeilen) · `Mittel`: ca. 22 Zeichen (4–5 Zeilen) · `Klein`: ca. 33 Zeichen (bis zu 7 Zeilen) |
+| **Klebe-Etikett klein** | `49 mm × 25 mm` | Vertikal mittig, linksbündig · `Gross`: max. 4 Zeichen (1 Zeile) · `Mittel`: ca. 8 Zeichen (max. 2 Zeilen) · `Klein`: ca. 15 Zeichen (bis zu 4 Zeilen) |
 | **Hängeetikett EH (3-bahnig)** | `78 mm × 82 mm` (3 × `26 mm`) | **Horizontal:** `Klein` ~9 / `Mittel` ~5 / `Gross` ~2 Zeichen · **Vertikal (90°):** `Klein` ~28 / `Mittel` ~18 / `Gross` ~11 Zeichen |
 
 ---
@@ -37,7 +38,7 @@ nextikett/
 ├── logo_n_nextfield_circle_256x256.ico   # Multi-Resolution Windows-Anwendungs- und Fenster-Icon
 ├── README.md                             # Projektdokumentation
 ├── LICENSE                               # MIT-Lizenz
-└── .gitignore                            # Ausschluss von Build- und Cache-Dateien
+└── .gitignore                            # Ausschluss von Build- und Cache-Dateien (dist/, build/, *.spec)
 ```
 
 ---
@@ -52,9 +53,9 @@ python nextikett.py
 ### Eigenständige Windows-`.exe` bauen (PyInstaller)
 ```powershell
 pip install pyinstaller
-pyinstaller --noconfirm --onefile --windowed --name "nextikett" --icon "logo_n_nextfield_circle_256x256.ico" --add-data "logo_n.png;." --add-data "logo_n_nextfield_circle_256x256.ico;." nextikett.py
+pyinstaller --noconfirm --onefile --windowed --name "nextikett v0.2.1" --icon "logo_n_nextfield_circle_256x256.ico" --add-data "logo_n.png;." --add-data "logo_n_nextfield_circle_256x256.ico;." nextikett.py
 ```
-Für den Einsatz auf dem Zielrechner werden anschließend lediglich `dist/nextikett.exe` und `config.json` im selben Verzeichnis benötigt.
+Für den Einsatz auf dem Zielrechner werden anschließend lediglich `dist/nextikett v0.2.1.exe` und `config.json` im selben Verzeichnis benötigt.
 
 ---
 

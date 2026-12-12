@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "nextikett",
-    "version": "v0.2.2",
+    "version": "v0.2.3",
     "icon": "logo_n.png",
     "window_icon": "logo_n_nextfield_circle_256x256.ico"
   },
@@ -40,6 +40,24 @@
       "glyph_height_mm": 8.4
     }
   },
+  "arrow_sizes": {
+    "Klein": {
+      "size_mm": 3.5,
+      "thickness_dots": 2
+    },
+    "Mittel": {
+      "size_mm": 5.8,
+      "thickness_dots": 3
+    },
+    "Gross": {
+      "size_mm": 8.2,
+      "thickness_dots": 4
+    },
+    "XL": {
+      "size_mm": 11.5,
+      "thickness_dots": 5
+    }
+  },
   "labels": {
     "Regal-Etikett EH (80x38 mm)": {
       "width_mm": 80.0,
@@ -47,8 +65,7 @@
       "margin_left_mm": 4.0,
       "margin_right_mm": 4.0,
       "margin_top_mm": 4.0,
-      "margin_bottom_mm": 4.0,
-      "lanes": 1
+      "margin_bottom_mm": 4.0
     },
     "Klebe-Etikett klein (49x25 mm)": {
       "width_mm": 49.0,
@@ -56,18 +73,7 @@
       "margin_left_mm": 3.5,
       "margin_right_mm": 3.5,
       "margin_top_mm": 3.5,
-      "margin_bottom_mm": 3.5,
-      "lanes": 1
-    },
-    "Haengeetikett EH 3-bahnig (78x82 mm)": {
-      "width_mm": 78.0,
-      "height_mm": 82.0,
-      "lane_width_mm": 26.0,
-      "margin_left_mm": 2.5,
-      "margin_right_mm": 2.5,
-      "margin_top_mm": 9.0,
-      "margin_bottom_mm": 9.0,
-      "lanes": 3
+      "margin_bottom_mm": 3.5
     }
   }
 }

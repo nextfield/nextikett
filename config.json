@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "nextikett",
-    "version": "v0.2.3",
+    "version": "v0.3.0",
     "icon": "logo_n.png",
     "window_icon": "logo_n_nextfield_circle_256x256.ico"
   },
@@ -12,7 +12,7 @@
     "timeout_seconds": 5,
     "replace_umlauts": true,
     "encoding": "ascii",
-    "line_spacing_mm": 0.0
+    "line_spacing_mm": 0.5
   },
   "fonts": {
     "Klein": {
@@ -21,7 +21,7 @@
       "mag_y": 1,
       "line_height_mm": 4.2,
       "char_width_mm": 2.15,
-      "glyph_height_mm": 2.8
+      "preview_pt": 10
     },
     "Mittel": {
       "font_name": "Swiss 721 BT",
@@ -29,7 +29,7 @@
       "mag_y": 2,
       "line_height_mm": 7.8,
       "char_width_mm": 3.3,
-      "glyph_height_mm": 5.8
+      "preview_pt": 16
     },
     "Gross": {
       "font_name": "Swiss 721 BT",
@@ -37,25 +37,7 @@
       "mag_y": 3,
       "line_height_mm": 11.0,
       "char_width_mm": 5.1,
-      "glyph_height_mm": 8.4
-    }
-  },
-  "arrow_sizes": {
-    "Klein": {
-      "size_mm": 3.5,
-      "thickness_dots": 2
-    },
-    "Mittel": {
-      "size_mm": 5.8,
-      "thickness_dots": 3
-    },
-    "Gross": {
-      "size_mm": 8.2,
-      "thickness_dots": 4
-    },
-    "XL": {
-      "size_mm": 11.5,
-      "thickness_dots": 5
+      "preview_pt": 24
     }
   },
   "labels": {

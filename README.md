@@ -1,48 +1,39 @@
 # nextikett
 
-Eigenständige Windows-Desktop-Anwendung von **nextfield** (*AI. Tech. Insights.*) zur direkten Ansteuerung von **Intermec EasyCoder PM4i** Etikettendruckern über **Intermec Fingerprint** und Raw TCP/IP (Port 9100) – unabhängig von lokalen Windows-Druckertreibern oder eingeschränkten ERP-/Citrix-Druckdialogen.
-
-Aktuelle Version: **`v0.3.0`**
+**nextikett** (`v0.3.1`) ist ein schlankes Desktop-Tool für Windows zur visuellen Gestaltung und direkten **Intermec Fingerprint**-Druckausgabe von Etiketten über TCP/IP. Entwickelt von **nextfield**.
 
 ---
 
-## Funktionen (`v0.3.0`)
+## Features (`v0.3.1`)
 
-- **Grafischer 1:1-WYSIWYG-Canvas-Editor (3-Zonen-HUD):** Maßstabsgetreue Live-Vorschau inklusive sichtbarem Randbereich, Werkzeugleiste links und dynamischem Eigenschaften-Inspektor rechts.
-- **Drag & Drop:** Textfelder, Pfeile, Sterne und Rahmen lassen sich frei mit der Maus platzieren, anpassen und per `Entf`-Taste entfernen.
-- **Stufenlos skalierbare Formen (Pillow → `PRPOS`/`PRLINE`):** Pfeile (`UP`, `DOWN`, `LEFT`, `RIGHT`), Sterne (`4-Zack`, `6-Zack`, `Vollstern`) und Rahmen werden als scharfe 1-Bit-Grafik gerendert und in native Intermec-Fingerprint-Befehle übersetzt.
-- **Automatisch „✨ Sterne füllen“:** Platziert auf Klick bis zu 18 unterschiedlich große Sterne ausschließlich im freien Bereich außerhalb der Text- und Pfeil-Schutzboxen (erneuter Klick mischt neu).
-- **Zuverlässiger Echtzeit-Wortumbruch:** Automatischer Zeilenumbruch für `Klein`, `Mittel` und `Gross` (harte 7-Zeilen-Sperre) mit einstellbarem Zeilenabstand (`-2,0 mm` bis `+8,0 mm`).
-- **Automatische Umlaut-Normalisierung:** Wandelt `ä/ö/ü/ß` vor dem Versand sicher in ASCII (`ae/oe/ue/ss`) um.
-- **Rückgängig (`Strg+Z`):** Bis zu 30 Arbeitsschritte zurücknehmbar.
-- **Windows-Integration:** Eigenes Taskleisten-Icon via `AppUserModelID` und Multi-Resolution-`.ico`.
-
----
-
-## Unterstützte Etikettentypen
-
-| Etikettentyp | Abmessungen | Standard-Rand |
-| --- | --- | --- |
-| **Regal-Etikett EH** | 80 × 38 mm | 4,0 mm rundum |
-| **Klebe-Etikett klein** | 49 × 25 mm | 3,5 mm rundum |
+* **Drag-&-Drop-Vorschau:** Maßstabsgetreuer Canvas mit gestricheltem Druckbereich, Live-Überlaufwarnung (rot) und direkter Objektbearbeitung im rechten Eigenschaften-Inspektor.
+* **Vorschau-Zoom:** Stufenloser Zoom von **50 % bis 300 %** über Buttons oder `Strg + Mausrad` inkl. Scrollbars und exakter Drag-&-Drop-Positionierung.
+* **Textfelder:** Bis zu 7 Zeilen, automatischer Wortumbruch, drei Schriftgrößen (`Klein`, `Mittel`, `Gross`), Zeilenabstand, Ausrichtung (`left`, `center`, `right`) und optionale Umlaut-Ersetzung (`ä → ae`, `ß → ss`).
+* **EAN-13-Barcode-Generator:** Eingabe von 12 Ziffern (automatische Prüfziffer) oder 13 Ziffern (mit Prüfziffernprüfung), Export als PNG sowie direktes Einfügen in die Vorschau.
+* **PNG-Grafik-Import:** Lädt PNG-Dateien (sowie JPG/BMP), wandelt sie automatisch in eine druckfähige 1-Bit-Grafik um und skaliert sie proportional.
+* **Symbol-Picker:** 16 fertige Symbole (z. B. Herz, Haken, Warnung, Blitz, `%`, `€`, Schneeflocke, Krone) mit einem Klick einfügbar.
+* **Formen:** Pfeile (`UP`, `DOWN`, `LEFT`, `RIGHT`), Sterne (`4-Zack`, `6-Zack`, `Vollstern`), Rahmen mit einstellbarer Linienstärke sowie eine Funktion **„Sterne füllen“**, die freien Raum automatisch außerhalb von Text- und Grafikboxen bestückt.
+* **Direktdruck:** Erzeugt Fingerprint-Befehle (`CLL`, `DIR 1`, `FONT`, `MAG`, `PRPOS`, `PT`, `PRLINE`, `PRINTFEED`) und sendet sie direkt per Socket an den Drucker – inklusive Verbindungsprüfung und Kopienwahl.
+* **Bedienung:** Rückgängig-Funktion (`Strg + Z`) und Element löschen (`Entf`).
 
 ---
 
-## Drucker- & Netzwerk-Konfiguration
+## Voraussetzungen (für Ausführung aus dem Quellcode)
 
-Die Standardwerte sind in der `config.json` hinterlegt (IP und Port lassen sich zusätzlich direkt in der Fußzeile der App anpassen):
-
-- **Druckermodell:** Intermec EasyCoder PM4i (Fingerprint 8.74.0)
-- **Standard-IP:** `10.154.10.1`
-- **Port:** `9100` (Raw TCP/IP)
-- **Auflösung:** `203 dpi` (fest in `config.json`)
+* Python 3.10 oder neuer
+* [Pillow](https://python-pillow.org/) (`pip install pillow`)
+* `tkinter` (bei Standard-Python unter Windows bereits enthalten)
 
 ---
 
-## Installation & Build (Windows)
+## Installation & Start
 
-### Voraussetzungen
-- Python 3.14 (oder kompatibles Python 3.x mit Tkinter)
-- Abhängigkeiten:
-  ```powershell
-  python -m pip install pillow pyinstaller
+### Variante A: Fertige `.exe` (Windows)
+1. `nextikett_v0.3.1.exe` aus den GitHub-Releases herunterladen.
+2. **`config.json`** in denselben Ordner wie die `.exe` legen.
+3. `nextikett_v0.3.1.exe` starten.
+
+### Variante B: Aus dem Quellcode
+```powershell
+pip install pillow
+python nextikett.py
